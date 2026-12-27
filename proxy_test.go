@@ -170,6 +170,53 @@ func TestDownloadClientRedirectPolicy(t *testing.T) {
 	}
 }
 
+func TestProxyUsage(t *testing.T) {
+	tests := []struct {
+		name   string
+		target string
+		proto  string
+		host   string
+		want   string
+	}{
+		{
+			name:   "plain http",
+			target: "http://127.0.0.1:8080/bad",
+			want:   "usage: http://127.0.0.1:8080/https://github.com/<owner>/<repo>/releases/...",
+		},
+		{
+			name:   "https request",
+			target: "https://gh-proxy.wufeng.site/bad",
+			want:   "usage: https://gh-proxy.wufeng.site/https://github.com/<owner>/<repo>/releases/...",
+		},
+		{
+			name:   "forwarded https proto",
+			target: "http://gh-proxy.wufeng.site/bad",
+			proto:  "https, http",
+			want:   "usage: https://gh-proxy.wufeng.site/https://github.com/<owner>/<repo>/releases/...",
+		},
+		{
+			name:   "invalid host is hidden",
+			target: "http://example.com/bad",
+			host:   "bad host",
+			want:   "usage: http://<this-host>/https://github.com/<owner>/<repo>/releases/...",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, tt.target, nil)
+			if tt.proto != "" {
+				r.Header.Set("X-Forwarded-Proto", tt.proto)
+			}
+			if tt.host != "" {
+				r.Host = tt.host
+			}
+			if got := proxyUsage(r); got != tt.want {
+				t.Fatalf("proxyUsage = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestProxyHandler(t *testing.T) {
 	var apiCalls atomic.Int32
 	var assetSrv *httptest.Server

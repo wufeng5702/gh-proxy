@@ -18,6 +18,7 @@ import (
 var (
 	ownerPattern  = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$`)
 	repoPattern   = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+	hostPattern   = regexp.MustCompile(`^[A-Za-z0-9.:\[\]-]+$`)
 	targetPattern = regexp.MustCompile(`(?i)^(?:https?://?)?github\.com/(.+)$`)
 )
 
@@ -115,7 +116,7 @@ func (s *server) handleProxy(w http.ResponseWriter, r *http.Request) {
 
 	owner, repo, rest, ok := parseTargetPath(r.URL.Path)
 	if !ok {
-		http.Error(w, "usage: https://<this-host>/https://github.com/<owner>/<repo>/releases/...", http.StatusBadRequest)
+		http.Error(w, proxyUsage(r), http.StatusBadRequest)
 		return
 	}
 	if !s.cfg.ownerAllowed(owner) {
@@ -129,6 +130,26 @@ func (s *server) handleProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.serveDownload(w, r, target)
+}
+
+func proxyUsage(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil || strings.EqualFold(forwardedProto(r), "https") {
+		scheme = "https"
+	}
+	host := r.Host
+	if !hostPattern.MatchString(host) {
+		host = "<this-host>"
+	}
+	return fmt.Sprintf("usage: %s://%s/https://github.com/<owner>/<repo>/releases/...", scheme, host)
+}
+
+func forwardedProto(r *http.Request) string {
+	proto := r.Header.Get("X-Forwarded-Proto")
+	if i := strings.IndexByte(proto, ','); i >= 0 {
+		proto = proto[:i]
+	}
+	return strings.TrimSpace(proto)
 }
 
 func parseTargetPath(path string) (owner, repo, rest string, ok bool) {
