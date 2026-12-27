@@ -8,7 +8,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"net/textproto"
 	"net/url"
 	"regexp"
 	"strings"
@@ -22,16 +21,14 @@ var (
 	targetPattern = regexp.MustCompile(`(?i)^(?:https?://?)?github\.com/(.+)$`)
 )
 
-var hopByHopHeaders = []string{
-	"Connection",
-	"Proxy-Connection",
-	"Keep-Alive",
-	"Proxy-Authenticate",
-	"Proxy-Authorization",
-	"Te",
-	"Trailer",
-	"Transfer-Encoding",
-	"Upgrade",
+var proxyResponseHeaders = []string{
+	"Accept-Ranges",
+	"Content-Disposition",
+	"Content-Length",
+	"Content-Range",
+	"Content-Type",
+	"ETag",
+	"Last-Modified",
 }
 
 type server struct {
@@ -259,19 +256,8 @@ func (s *server) serveDownload(w http.ResponseWriter, r *http.Request, target st
 }
 
 func copyResponseHeaders(dst, src http.Header) {
-	for _, value := range src.Values("Connection") {
-		for _, name := range strings.Split(value, ",") {
-			if name = textproto.CanonicalMIMEHeaderKey(strings.TrimSpace(name)); name != "" {
-				src.Del(name)
-			}
-		}
-	}
-	for _, name := range hopByHopHeaders {
-		src.Del(name)
-	}
-	src.Del("Set-Cookie")
-	for name, values := range src {
-		for _, value := range values {
+	for _, name := range proxyResponseHeaders {
+		for _, value := range src.Values(name) {
 			dst.Add(name, value)
 		}
 	}

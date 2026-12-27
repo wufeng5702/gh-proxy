@@ -217,6 +217,34 @@ func TestProxyUsage(t *testing.T) {
 	}
 }
 
+func TestCopyResponseHeaders(t *testing.T) {
+	src := http.Header{}
+	src.Set("Accept-Ranges", "bytes")
+	src.Set("Content-Disposition", `attachment; filename="app.zip"`)
+	src.Set("Content-Length", "123")
+	src.Set("Content-Range", "bytes 0-122/123")
+	src.Set("Content-Type", "application/zip")
+	src.Set("ETag", `"abc"`)
+	src.Set("Last-Modified", "Wed, 23 Dec 2026 16:42:46 GMT")
+	src.Set("Content-Security-Policy", strings.Repeat("default-src 'none'; ", 300))
+	src.Set("Set-Cookie", "session=secret")
+	src.Set("X-Upstream-Only", "ignored")
+
+	dst := http.Header{}
+	copyResponseHeaders(dst, src)
+
+	for _, name := range proxyResponseHeaders {
+		if got, want := dst.Get(name), src.Get(name); got != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	for _, name := range []string{"Content-Security-Policy", "Set-Cookie", "X-Upstream-Only"} {
+		if got := dst.Get(name); got != "" {
+			t.Errorf("unexpected forwarded header %s = %q", name, got)
+		}
+	}
+}
+
 func TestProxyHandler(t *testing.T) {
 	var apiCalls atomic.Int32
 	var assetSrv *httptest.Server
