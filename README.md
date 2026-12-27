@@ -24,7 +24,7 @@ https://<代理域名>/https://github.com/wufeng5702/demonicmahjong-mod/releases
 - `/https://github.com/{owner}/{repo}/releases/download/{tag}/{asset}`
 - `/https://github.com/{owner}/{repo}/releases/latest/download/{asset}`
 
-省略 `https://`（如 `/github.com/...`）也可以。
+省略 `https://`（如 `/github.com/...`）也可以。代理只通过 HTTPS 访问上游：`http://` 或省略协议的链接都会统一按 `https://` 处理。
 
 ### `@latest` 占位符
 

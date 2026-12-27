@@ -52,6 +52,22 @@ func TestParseTargetPath(t *testing.T) {
 			repo:  "r",
 			rest:  "releases/download/v1/a.zip",
 		},
+		{
+			name:  "http prefix normalized",
+			path:  "/http://github.com/o/r/releases/download/v1/a.zip",
+			ok:    true,
+			owner: "o",
+			repo:  "r",
+			rest:  "releases/download/v1/a.zip",
+		},
+		{
+			name:  "collapsed http prefix normalized",
+			path:  "/http:/github.com/o/r/releases/download/v1/a.zip",
+			ok:    true,
+			owner: "o",
+			repo:  "r",
+			rest:  "releases/download/v1/a.zip",
+		},
 		{name: "other host", path: "/https://gitlab.com/o/r/releases/download/v1/a.zip"},
 		{name: "missing repo and rest", path: "/https://github.com/o"},
 		{name: "invalid owner", path: "/https://github.com/bad_owner/r/releases/download/v1/a.zip"},
@@ -66,6 +82,18 @@ func TestParseTargetPath(t *testing.T) {
 					tt.path, owner, repo, rest, ok, tt.owner, tt.repo, tt.rest, tt.ok)
 			}
 		})
+	}
+}
+
+func TestHTTPInputUsesHTTPSUpstream(t *testing.T) {
+	owner, repo, rest, ok := parseTargetPath("/http://github.com/wufeng5702/demonicmahjong-mod/releases/download/v0.7.3/DemonicMahjongMod.zip")
+	if !ok {
+		t.Fatal("http target URL should be accepted")
+	}
+	s := newServer(newConfig("", nil, nil, "", 0))
+	target, err := s.releaseURL(context.Background(), owner, repo, rest)
+	if err != nil || !strings.HasPrefix(target, "https://github.com/") {
+		t.Fatalf("releaseURL = (%q, %v), want https upstream URL", target, err)
 	}
 }
 
