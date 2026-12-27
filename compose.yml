@@ -1,6 +1,6 @@
 services:
   gh-proxy-go:
-    image: ghcr.io/wufeng5702/gh-proxy-go:main
+    image: ghcr.io/wufeng5702/gh-proxy-go:latest
     # 本地构建可改为：
     # build: .
     container_name: gh-proxy-go
