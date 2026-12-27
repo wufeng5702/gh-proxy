@@ -77,6 +77,12 @@ go build -o gh-proxy-go .
 docker build -t gh-proxy-go .
 ```
 
+Docker Compose 示例见 [compose.yml](compose.yml)，按需修改环境变量后：
+
+```bash
+docker compose up -d
+```
+
 ## 许可证
 
 [MIT](LICENSE)

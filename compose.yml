@@ -1,0 +1,15 @@
+services:
+  gh-proxy-go:
+    image: ghcr.io/wufeng5702/gh-proxy-go:main
+    # 本地构建可改为：
+    # build: .
+    container_name: gh-proxy-go
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      LISTEN_ADDR: ":8080"
+      ALLOW_LIST: "wufeng5702"
+      BLOCK_LIST: ""
+      # GITHUB_TOKEN: "ghp_xxx"
+      SIZE_LIMIT: "10737418240"
