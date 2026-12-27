@@ -1,9 +1,9 @@
 services:
-  gh-proxy-go:
-    image: ghcr.io/wufeng5702/gh-proxy-go:latest
+  gh-proxy:
+    image: ghcr.io/wufeng5702/gh-proxy:latest
     # 本地构建可改为：
     # build: .
-    container_name: gh-proxy-go
+    container_name: gh-proxy
     restart: unless-stopped
     ports:
       - "8080:8080"

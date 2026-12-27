@@ -1,4 +1,4 @@
-module github.com/wufeng5702/gh-proxy-go
+module github.com/wufeng5702/gh-proxy
 
 go 1.27.5
 

@@ -136,7 +136,7 @@ func (lr *latestResolver) fetch(ctx context.Context, owner, repo string) ([]rele
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "gh-proxy-go")
+	req.Header.Set("User-Agent", "gh-proxy")
 	if lr.token != "" {
 		req.Header.Set("Authorization", "Bearer "+lr.token)
 	}

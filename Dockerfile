@@ -4,9 +4,9 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gh-proxy-go .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gh-proxy .
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /out/gh-proxy-go /gh-proxy-go
+COPY --from=build /out/gh-proxy /gh-proxy
 EXPOSE 8080
-ENTRYPOINT ["/gh-proxy-go"]
+ENTRYPOINT ["/gh-proxy"]

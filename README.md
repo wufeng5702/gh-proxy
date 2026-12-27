@@ -1,4 +1,4 @@
-# gh-proxy-go
+# gh-proxy
 
 面向 GitHub Release 产物的轻量下载代理，Go + [chi](https://github.com/go-chi/chi)，无前端页面。
 
@@ -73,8 +73,8 @@ ALLOW_LIST=wufeng5702 GITHUB_TOKEN=ghp_xxx go run .
 
 ```bash
 go test ./...
-go build -o gh-proxy-go .
-docker build -t gh-proxy-go .
+go build -o gh-proxy .
+docker build -t gh-proxy .
 ```
 
 Docker Compose 示例见 [compose.yml](compose.yml)，按需修改环境变量后：

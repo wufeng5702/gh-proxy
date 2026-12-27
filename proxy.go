@@ -212,7 +212,7 @@ func (s *server) serveDownload(w http.ResponseWriter, r *http.Request, target st
 			req.Header.Set(name, value)
 		}
 	}
-	req.Header.Set("User-Agent", "gh-proxy-go")
+	req.Header.Set("User-Agent", "gh-proxy")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
